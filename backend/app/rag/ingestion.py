@@ -9,6 +9,10 @@ from pypdf import PdfReader
 
 
 SECTION_PATTERN = re.compile(r"(Section\s+\d+\s*:\s*[^\n\r]+)", re.IGNORECASE)
+DISCLAIMER_PATTERN = re.compile(
+    r"FICTIONAL\s+DEMONSTRATION\s+POLICY[\s\S]*?not\s+represent\s+real\s+company\s+policies\.",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -26,8 +30,9 @@ class DocumentChunk:
 
 
 def clean_text(raw_text: str) -> str:
-    """Normalize whitespace and strip control characters from extracted text."""
+    """Normalize whitespace, strip control chars, and remove repetitive PDF disclaimers."""
     text = raw_text.replace("\x00", " ")
+    text = DISCLAIMER_PATTERN.sub("", text)
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\r\n|\r", "\n", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
@@ -74,10 +79,18 @@ def chunk_text(
     while start < text_len:
         end = min(start + chunk_size, text_len)
         if end < text_len:
-            # Try to break at a whitespace boundary
-            space_idx = text.rfind(" ", start + chunk_size // 2, end)
-            if space_idx != -1:
-                end = space_idx
+            # Prefer breaking at paragraph boundary, then sentence boundary, then whitespace
+            para_idx = text.rfind("\n\n", start + chunk_size // 3, end)
+            if para_idx != -1:
+                end = para_idx + 2
+            else:
+                sent_idx = text.rfind(". ", start + chunk_size // 3, end)
+                if sent_idx != -1:
+                    end = sent_idx + 1
+                else:
+                    space_idx = text.rfind(" ", start, end)
+                    if space_idx != -1:
+                        end = space_idx
 
         piece = text[start:end].strip()
         if piece:
@@ -85,7 +98,12 @@ def chunk_text(
 
         if end >= text_len:
             break
-        start = max(end - chunk_overlap, start + 1)
+        next_start = max(end - chunk_overlap, start + 1)
+        if next_start < text_len and text[next_start - 1] not in (" ", "\n"):
+            ws_idx = text.find(" ", next_start, end)
+            if ws_idx != -1:
+                next_start = ws_idx + 1
+        start = next_start
 
     return chunks
 

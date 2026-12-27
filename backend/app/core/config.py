@@ -61,8 +61,8 @@ class Settings(BaseSettings):
     chroma_collection_name: str = "company_policies"
     chroma_host: str = ""
     chroma_port: int = 8000
-    rag_chunk_size: int = 800
-    rag_chunk_overlap: int = 150
+    rag_chunk_size: int = 300
+    rag_chunk_overlap: int = 60
     rag_top_k: int = 4
     rag_similarity_threshold: float = Field(default=0.35, ge=0.0, le=1.0)
 

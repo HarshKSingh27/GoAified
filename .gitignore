@@ -42,6 +42,7 @@ postgres_data/
 node_modules/
 frontend/dist/
 frontend/.vite/
+
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -57,5 +58,6 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
 # TypeScript build cache
 *.tsbuildinfo
