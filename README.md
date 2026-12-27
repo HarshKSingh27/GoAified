@@ -1,5 +1,5 @@
 # HR/IT Helpdesk AI Agent
-
+🎥 **Project Demo:** [Watch the Loom Demo](https://www.loom.com/share/371f3999baa046a4a1cc83c7ac23027d)
 A production-minded, full-stack HR and IT Helpdesk AI Agent built for the GoAified AI Engineering Assessment. It combines **LangGraph** orchestration, **ChromaDB** Retrieval-Augmented Generation (RAG), a real **Model Context Protocol (MCP)** server/client backed by **PostgreSQL**, layered **security guardrails**, and **OpenAI voice interaction (STT + TTS)** behind a **React + TypeScript + Tailwind CSS** enterprise interface.
 
 ---
